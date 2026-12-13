@@ -8,7 +8,6 @@ type Round = {
   center: [number, number]
   years: string
   topic: string
-  opening: string
   exchanges: Exchange[]
   context: string
   sources: [string, string][]
@@ -18,7 +17,6 @@ export const rounds: Round[] = [
   {
     country: 'United Kingdom', flag: '🇬🇧', id: '826', center: [-2.5, 54], years: '1979–1990',
     topic: 'Thatcher’s Britain',
-    opening: 'Go on, Ronnie. Tell us how Margaret Thatcher worked her magic. Do remember the people who lost their jobs.',
     exchanges: [
       [
         ['Reagan', 'Margaret Thatcher turned Britain loose. Growth topped 5% two years running! How’s that for a British miracle?'],
@@ -38,7 +36,6 @@ export const rounds: Round[] = [
   {
     country: 'United States', flag: '🇺🇸', id: '840', center: [-98, 39], years: '1933–1943',
     topic: 'The New Deal',
-    opening: 'How many people did your New Deal put to work, Franklin? Give me a number I can put on a napkin.',
     exchanges: [
       [
         ['Roosevelt', 'My WPA put 3.3 million people to work at its peak. They built bridges. What did your tax curve ever get across a river?'],
@@ -58,7 +55,6 @@ export const rounds: Round[] = [
   {
     country: 'Poland', flag: '🇵🇱', id: '616', center: [19, 52], years: '1989–1993',
     topic: 'Shock therapy',
-    opening: 'All right, Arthur. Poland tore up the old rule book practically overnight. What did that buy the average Pole?',
     exchanges: [
       [
         ['Laffer', 'Free up prices, open up trade, let businesses breathe. Poland was growing again by 1992. First out of the slump!'],
@@ -79,7 +75,6 @@ export const rounds: Round[] = [
   {
     country: 'France', flag: '🇫🇷', id: '250', center: [2, 46.5], years: '1981–1983',
     topic: 'Mitterrand’s U-turn',
-    opening: 'Tell me, Professor, what happened when France tried to spend its way out of trouble all by itself?',
     exchanges: [
       [
         ['Keynes', 'Mitterrand raised benefits and the minimum wage. French demand picked up in 1982. Turns out people with money buy things!'],
@@ -96,7 +91,6 @@ export const rounds: Round[] = [
   {
     country: 'United States', flag: '🇺🇸', id: '840', center: [-98, 39], years: '1981–1989',
     topic: 'Reaganomics',
-    opening: 'You named an entire economic program after yourself, Ronnie. What was in it for the working man?',
     exchanges: [
       [
         ['Reagan', 'My 1981 tax cut took the top rate from 70% to 50%. Suddenly that next dollar was worth getting out of bed for.'],
@@ -116,7 +110,6 @@ export const rounds: Round[] = [
   {
     country: 'Germany', flag: '🇩🇪', id: '276', center: [10, 51], years: '2008–2009',
     topic: 'Short-time work',
-    opening: 'When German factories ran short of orders, the state picked up part of the wage bill. What did it get for the money?',
     exchanges: [
       [
         ['Roosevelt', 'Germany helped cover lost wages when orders dried up. One estimate puts jobs saved at 235,000. You’re welcome, payroll department.'],
@@ -133,7 +126,6 @@ export const rounds: Round[] = [
   {
     country: 'Ireland', flag: '🇮🇪', id: '372', center: [-8, 53.4], years: '2015–2016',
     topic: 'The GDP surprise',
-    opening: 'Let me guess, Arthur. You’ve found a country where the economy grew faster than anyone could spend the money.',
     exchanges: [
       [
         ['Laffer', 'Make a country attractive to multinationals and watch the numbers. Ireland’s July 2016 figures showed 26.3% growth in 2015!'],

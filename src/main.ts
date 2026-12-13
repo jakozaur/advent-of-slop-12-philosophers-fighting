@@ -22,11 +22,46 @@ const votes: (Side | undefined)[] = []
 const score = (side: Side) => votes.filter(v => v === side).length
 const round = () => rounds[current]!
 const turnCount = () => round().exchanges.length * 2
-const duration = 8200
+let duration = 0
+const voice = new Audio()
+let enabled = false
+
+function syncAudio() {
+  if (!enabled || paused || dialog.open || document.hidden) {
+    voice.pause()
+  } else if (voice.paused && !voice.ended) {
+    voice.play().catch(error => {
+      // Changing turns or opening a dialog can cancel a pending play request.
+      if (error.name === 'AbortError' || !enabled) return
+      setVoice(false)
+      get('#voice span').textContent = 'Retry voice'
+    })
+  }
+}
+
+function loadVoice() {
+  voice.src = './audio/' + (current + 1) + '-' + (turn + 1) + '.mp3'
+  voice.load()
+  syncAudio()
+}
+
+function setVoice(value: boolean) {
+  enabled = value
+  get('#voice').setAttribute('aria-pressed', String(value))
+  get('#voice span').textContent = value ? 'Voice on' : 'Voice off'
+  get('#sound').setAttribute('d', value ? 'M16 8q4 4 0 8m3-11q7 7 0 14' : 'M16 9l6 6m0-6-6 6')
+  if (value) {
+    elapsed = 0
+    lastTime = performance.now()
+    loadVoice()
+    if (paused) setPaused(false)
+  } else voice.pause()
+}
+get('#voice').onclick = () => setVoice(!enabled)
 
 function renderVotes() {
   for (const side of sides) {
-    const button = get('.' + side + ' .vote')
+    const button = get('.vote.' + side)
     const voted = votes[current] === side
     button.setAttribute('aria-pressed', String(voted))
     button.innerHTML = `<svg viewBox="0 0 24 24"><path d="${voted ? 'M3 12l6 6L21 5' : 'M3 13v8h4v-8zM7 14l5-6 1-5q4 0 3 6l-1 2h5q2 0 1 4l-2 6H7'}"/></svg>${voted ? 'Voted' : 'Vote'} ${side}<span>&nbsp;side</span>`
@@ -37,23 +72,17 @@ function renderVotes() {
 function renderTurn() {
   elapsed = 0
   lastTime = performance.now()
-  const lines = round().exchanges.flat()
-  const [speaker] = lines[turn]!
-  // Keep the previous line in view so the reply always has context.
-  for (const side of sides) {
-    const article = get('article.' + side)
-    const active = side === sideOf(speaker)
-    article.classList.toggle('speaking', active)
-    const index = active ? turn : turn - 1
-    const [name, line] = lines[index < 0 ? 1 : index]!
-    const text = index < 0 ? round().opening : line
-    const label = index < 0 ? 'Opening' : index % 2 === 0 ? 'Boast' : 'Rebuttal'
-    const bubble = article.querySelector('.bubble')!
-    if (bubble.querySelector('p')!.textContent !== text) {
-      bubble.querySelector('h3')!.innerHTML = `<span>${names[name]}</span><small>${label}</small>`
-      bubble.querySelector('p')!.textContent = text
-    }
-  }
+  const [speaker, text] = round().exchanges.flat()[turn]!
+  duration = Math.max(10000, 2000 + text.split(/\s+/).length * 440)
+  const speech = get('.speech')
+  speech.className = 'speech ' + sideOf(speaker)
+  speech.dataset.speaker = speaker
+  get('.bubble h3 span').textContent = names[speaker]
+  get('.bubble small').textContent = turn % 2 ? 'Rebuttal' : 'Boast'
+  get('.bubble p').textContent = text
+  document.querySelector('.team .active')?.classList.remove('active')
+  get('#' + speaker).classList.add('active')
+  if (enabled) loadVoice()
   get('#clock').innerHTML = Array.from({length: turnCount()}, (_, i) =>
     `<i class="${i < turn ? 'done' : i === turn ? 'now' : ''}"></i>`).join('')
   get('#skip').setAttribute('aria-label', turn + 1 < turnCount() ? 'Next speaker' : current + 1 < rounds.length ? 'Next round' : 'Show results')
@@ -62,6 +91,10 @@ function renderTurn() {
 function showRound(index: number) {
   current = (index + rounds.length) % rounds.length
   turn = 0
+  renderRound()
+}
+
+function renderRound() {
   const r = round()
   get('#round').innerHTML = `Round ${current + 1} <span>/ ${rounds.length}</span> <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>`
   get('#next').setAttribute('aria-label', current + 1 === rounds.length ? 'Show results' : 'Next round')
@@ -75,6 +108,7 @@ function modal(title: string, html: string) {
   get('#modal-heading').textContent = title
   get('#content').innerHTML = html
   dialog.showModal()
+  syncAudio()
   dialog.scrollTop = 0
 }
 
@@ -131,9 +165,21 @@ get('#facts').onclick = () => {
 
 function setPaused(value: boolean) {
   paused = value
+  syncAudio()
   get('#pause').innerHTML = `<svg viewBox="0 0 24 24"><path d="${paused ? 'M5 3v18l15-9z' : 'M5 4h5v16H5zM14 4h5v16h-5z'}"/></svg>${paused ? 'Play' : 'Pause'}`
 }
 get('#pause').onclick = () => setPaused(!paused)
+function back() {
+  if (turn > 0) turn--
+  else if (current > 0) {
+    current--
+    turn = turnCount() - 1
+    renderRound()
+    return
+  }
+  renderTurn()
+}
+get('#back').onclick = back
 get('#skip').onclick = advance
 get('#prev').onclick = () => showRound(current - 1)
 get('#next').onclick = () => current + 1 === rounds.length ? showResults() : showRound(current + 1)
@@ -146,7 +192,7 @@ get('#map').onclick = event => {
   else showRound(rounds.indexOf(matches[0]!))
 }
 for (const side of sides) {
-  get('.' + side + ' .vote').onclick = () => {
+  get('.vote.' + side).onclick = () => {
     votes[current] = side
     renderVotes()
   }
@@ -161,14 +207,12 @@ dialog.onclose = () => {
     setPaused(true)
     get('#skip').focus()
   }
+  syncAudio()
 }
 document.onkeydown = event => {
   if (dialog.open || event.altKey || event.ctrlKey || event.metaKey) return
   if (event.key === 'ArrowRight') advance()
-  if (event.key === 'ArrowLeft') {
-    if (turn > 0) { turn--; renderTurn() }
-    else showRound(current - 1)
-  }
+  if (event.key === 'ArrowLeft') back()
   if (event.code === 'Space' && event.target === document.body) {
     event.preventDefault()
     setPaused(!paused)
@@ -177,14 +221,21 @@ document.onkeydown = event => {
 
 function tick(now: number) {
   if (!paused && !dialog.open && !document.hidden) {
-    elapsed += Math.max(0, now - lastTime)
+    // Never cut a speaker off, even if a recording takes time to buffer.
+    if (enabled && !voice.ended) {
+      elapsed = voice.currentTime * 1000
+      if (Number.isFinite(voice.duration)) duration = Math.max(duration, voice.duration * 1000 + 1000)
+    } else elapsed += Math.max(0, now - lastTime)
     get('#clock .now').style.setProperty('--time', Math.min(1, elapsed / duration).toString())
-    if (elapsed >= duration) advance()
+    if (elapsed >= duration && (!enabled || voice.ended)) advance()
   }
   lastTime = now
   requestAnimationFrame(tick)
 }
-document.onvisibilitychange = () => { lastTime = performance.now() }
+document.onvisibilitychange = () => {
+  lastTime = performance.now()
+  syncAudio()
+}
 showRound(0)
 setPaused(false)
 requestAnimationFrame(tick)

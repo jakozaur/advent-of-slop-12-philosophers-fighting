@@ -10,11 +10,44 @@ Use the country name to pick an era. Pause or skip a speech with the playback co
 
 ## How it was made
 
-Codex in T3 Code, running GPT-6.3 Astra, built this static TypeScript and Vite page. At the documentation checkpoint the session reported 1,649,952 tokens, including 1,580,928 cached input tokens and 20,756 output tokens. This includes repeated context across calls and excludes image generation and final publishing checks.
+Codex in T3 Code, running GPT-6.3 Astra, built this static TypeScript and Vite page. At the documentation checkpoint the session reported 5,068,220 tokens, including 4,945,024 cached input tokens and 31,907 output tokens. This includes repeated context across calls and excludes image generation and final publishing checks.
 
 The built-in image generator produced the [still caricatures](src/debaters.webp). The two teams share a single transparent image. The map uses modern borders. All fonts, art, geographic data and dialogue ship with the page.
 
 Run `pnpm install` and `pnpm dev` to develop locally. Run `pnpm build` to typecheck and build. Pushing to main publishes to GitHub Pages through Actions.
+
+## Narration
+
+Select **Voice off** to start audio from the beginning of the current speech. Back and Next move one speech at a time. Opening a dialog or leaving the tab pauses playback. The 28 MP3s use stock [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voices rendered locally with [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) and normalized with [FFmpeg](https://ffmpeg.org/). The voices are fictional performances.
+
+| Role | Stock voice | Direction for an original replacement |
+| --- | --- | --- |
+| Keynes | bm_george | British lecturer, dry wit and deliberate pauses |
+| Roosevelt | am_onyx | Warm American baritone, measured radio delivery |
+| Reagan | am_michael | Breezy American storyteller, playful and confident |
+| Laffer | am_fenrir | Brisk American professor, quick punchlines |
+
+### Optional ElevenLabs recordings
+
+1. Create four original voices with [Voice Design](https://elevenlabs.io/docs/eleven-creative/voices/voice-design) or select licensed voices. For a consenting performer, [Instant Voice Cloning](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/instant-voice-cloning) recommends 1 to 2 minutes of clean solo speech. Confirm the rights and consent required for each voice and its use in a public parody. Review the [use policy](https://elevenlabs.io/use-policy) before using any real person's voice.
+2. Copy the four voice IDs. Create a local file named `.env.voices` in the project root using the following names. Keep this ignored file private. The public page needs only the finished MP3s.
+
+```dotenv
+ELEVENLABS_API_KEY=
+VOICE_KEYNES=
+VOICE_ROOSEVELT=
+VOICE_REAGAN=
+VOICE_LAFFER=
+```
+
+3. Run `node scripts/voices.mjs` to print the script and character count offline. The following commands use the [text-to-speech API](https://elevenlabs.io/docs/api-reference/text-to-speech/convert/) and spend ElevenLabs credits. First generate the four British round clips and listen to them.
+
+```sh
+node --env-file=.env.voices scripts/voices.mjs --sample
+```
+
+4. If the voices sound right, run `node --env-file=.env.voices scripts/voices.mjs --all`. Existing clips in `voice-preview/` are skipped. Move any clips you want to regenerate out of that folder first. Review the complete set, then copy the 28 MP3s into `public/audio/` with the same filenames. For example, `1-2.mp3` is round one, speech two.
+5. Update the audio credits above, run `pnpm build`, and publish the reviewed MP3s with the entry. Keep the synthetic voice disclosure visible.
 
 ## Sources
 

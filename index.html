@@ -23,9 +23,19 @@
         <h1>Philosophers <em>Fighting</em></h1>
         <button id="facts" class="link"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Fact check</button>
       </header>
+      <section class="speech" aria-label="Live debate">
+        <div class="bubble" aria-live="polite" aria-atomic="true">
+          <h3><span></span><small></small></h3>
+          <p></p>
+        </div>
+        <button id="voice" aria-pressed="false" title="Play synthetic character voices">
+          <svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="sound" d="M16 9l6 6m0-6-6 6"/></svg>
+          <span>Voice off</span>
+        </button>
+      </section>
       <section class="arena" aria-label="Debate stage">
         <div class="team demand">
-          <h2>Demand side</h2><p>Roosevelt &amp; Keynes</p>
+          <h2>Demand side</h2><p><span id="Roosevelt">Roosevelt</span> &amp; <span id="Keynes">Keynes</span></p>
           <div class="portrait" role="img" aria-label="Franklin D. Roosevelt and John Maynard Keynes facing right"></div>
         </div>
         <div class="center">
@@ -38,29 +48,23 @@
           </div>
         </div>
         <div class="team supply">
-          <h2>Supply side</h2><p>Reagan &amp; Laffer</p>
+          <h2>Supply side</h2><p><span id="Reagan">Reagan</span> &amp; <span id="Laffer">Laffer</span></p>
           <div class="portrait" role="img" aria-label="Ronald Reagan and Arthur Laffer facing left"></div>
         </div>
       </section>
-      <section class="debate" aria-label="Live debate">
-        <article class="demand">
-          <div class="bubble" aria-live="polite"><h3></h3><p></p></div>
-          <button class="vote" aria-pressed="false"></button>
-        </article>
-        <article class="supply">
-          <div class="bubble" aria-live="polite"><h3></h3><p></p></div>
-          <button class="vote" aria-pressed="false"></button>
-        </article>
-        <div class="versus" aria-hidden="true"><span>VS</span></div>
+      <section class="debate" aria-label="Vote for a side">
+        <button class="vote demand" aria-pressed="false"></button>
         <div class="score" aria-live="polite"></div>
+        <button class="vote supply" aria-pressed="false"></button>
       </section>
       <footer>
         <div class="controls">
+          <button id="back" aria-label="Previous speech"><svg viewBox="0 0 24 24"><path d="M19 5L9 12l10 7zM5 5v14"/></svg>Back</button>
           <button id="pause"></button>
           <div class="progress"><div id="clock"></div></div>
-          <button id="skip">Skip <svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM19 5v14"/></svg></button>
+          <button id="skip">Next <svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM19 5v14"/></svg></button>
         </div>
-        <small>Satirical dialogue · One vote per round · Change it anytime during the round</small>
+        <small>Satire · Synthetic voices · One vote per round · Switch sides anytime</small>
       </footer>
     </main>
     <dialog aria-labelledby="modal-heading">
