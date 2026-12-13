@@ -1,4 +1,4 @@
-# Philosophers fighting
+# Economist philosophers fighting
 
 [Play Day 12 of Advent of AI Slop](https://jakozaur.github.io/advent-of-slop-12-philosophers-fighting/)
 

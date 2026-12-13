@@ -50,7 +50,7 @@ header { display: flex; justify-content: space-between; align-items: center; pad
 .link:last-child { justify-content: end }
 .link:hover, .controls button:hover { text-decoration: underline; text-underline-offset: 4px }
 h1,h2,h3 { font-family: var(--display); text-transform: uppercase; font-weight: 400 }
-h1 { font-size: 5.2cqw; letter-spacing: -.025em; line-height: 1.1; white-space: nowrap }
+h1 { font-size: 4.7cqw; letter-spacing: -.025em; line-height: 1.1; white-space: nowrap }
 em { display: inline-block; transform: skew(-9deg) rotate(-2deg); color: var(--red); font-style: normal }
 .demand { --accent: var(--blue); --tint:#e1e9fa }
 .supply { --accent: var(--red); --tint:#ffdfcd }
@@ -279,6 +279,7 @@ dialog #close { position:absolute; right:15px; top:18px; font:32px/1 Arial; widt
 }
 @media(max-width:900px) {
   .link { width:22cqw }
+  h1 { font-size:4.3cqw }
   .team p { font-size:1.5cqw }
   .arena { min-height:36cqw }
   .portrait { bottom:8.4cqw; width:102% }
@@ -291,7 +292,7 @@ dialog #close { position:absolute; right:15px; top:18px; font:32px/1 Arial; widt
 @media(max-width: 700px) {
   main { padding:36px 4% 12px }
   header { display:grid; grid-template-columns:1fr 1fr; gap:0; padding:0 }
-  h1 { grid-column:1/-1; grid-row:1; text-align:center; font-size:9.6cqw }
+  h1 { grid-column:1/-1; grid-row:1; text-align:center; font-size:7.7cqw }
   .link { width:auto; font-size:12px; min-height:34px }
   .arena { grid-template-columns:26% 48% 26%; padding-top:2cqw }
   .team { padding:1.2cqw 0 1.8cqw; z-index:1; pointer-events:none }
