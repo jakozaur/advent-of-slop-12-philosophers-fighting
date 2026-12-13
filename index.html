@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Advent of AI Slop entry</title>
-    <meta name="description" content="Made for Advent of AI Slop, December 2026." />
+    <title>Philosophers Fighting | Demand Side vs Supply Side</title>
+    <meta name="description" content="Keynes and Roosevelt take on Laffer and Reagan in seven economic shouting matches. Follow the map, check the facts and vote for the winner." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="My Advent of AI Slop entry" />
-    <meta property="og:description" content="Made for Advent of AI Slop, December 2026." />
+    <meta property="og:title" content="Philosophers Fighting | Demand Side vs Supply Side" />
+    <meta property="og:description" content="Four loud economists and politicians. Seven rounds of economic history. You decide who wins." />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -15,8 +15,57 @@
     <script type="module" src="./src/main.ts"></script>
   </head>
   <body>
-    <!-- day: the day of December this was made for, 1 to 24. name: the title of that day. -->
-    <advent-badge day="1" name="Living fishtank"></advent-badge>
-    <main id="app"></main>
+    <advent-badge day="12" name="Philosophers fighting"></advent-badge>
+    <main>
+      <header>
+        <button id="teams" class="link"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4a4 4 0 0 1 0 8m2 2q4 1 4 7"/></svg>Meet the teams</button>
+        <h1>Philosophers <em>Fighting</em></h1>
+        <button id="facts" class="link"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Fact check</button>
+      </header>
+      <section class="arena" aria-label="Debate stage">
+        <div class="team demand">
+          <h2>Demand side</h2><p>Roosevelt &amp; Keynes</p>
+          <div class="portrait" role="img" aria-label="Franklin D. Roosevelt and John Maynard Keynes facing right"></div>
+        </div>
+        <div class="center">
+          <button id="round" aria-label="Choose a country and era"></button>
+          <svg id="map" viewBox="0 0 800 383" role="img"></svg>
+          <div class="location">
+            <button id="prev" aria-label="Previous round">‹</button>
+            <button id="country" aria-label="Choose a country and era"></button>
+            <button id="next" aria-label="Next round">›</button>
+          </div>
+        </div>
+        <div class="team supply">
+          <h2>Supply side</h2><p>Reagan &amp; Laffer</p>
+          <div class="portrait" role="img" aria-label="Ronald Reagan and Arthur Laffer facing left"></div>
+        </div>
+      </section>
+      <section class="debate" aria-label="Live debate">
+        <article class="demand">
+          <div class="bubble" aria-live="polite"><h3></h3><p></p></div>
+          <button class="vote" aria-pressed="false"></button>
+        </article>
+        <article class="supply">
+          <div class="bubble" aria-live="polite"><h3></h3><p></p></div>
+          <button class="vote" aria-pressed="false"></button>
+        </article>
+        <div class="versus" aria-hidden="true"><span>VS</span></div>
+        <div class="score" aria-live="polite"></div>
+      </section>
+      <footer>
+        <div class="controls">
+          <button id="pause"></button>
+          <div class="progress"><div id="clock"></div></div>
+          <button id="skip">Skip <svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM19 5v14"/></svg></button>
+        </div>
+        <small>Satirical dialogue · One vote per round · Change it anytime during the round</small>
+      </footer>
+    </main>
+    <dialog aria-labelledby="modal-heading">
+      <button id="close" aria-label="Close">×</button>
+      <h2 id="modal-heading"></h2>
+      <div id="content"></div>
+    </dialog>
   </body>
 </html>
