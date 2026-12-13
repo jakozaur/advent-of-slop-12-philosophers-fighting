@@ -54,7 +54,75 @@ h1 { font-size: 5.2cqw; letter-spacing: -.025em; line-height: 1.1; white-space: 
 em { display: inline-block; transform: skew(-9deg) rotate(-2deg); color: var(--red); font-style: normal }
 .demand { --accent: var(--blue); --tint:#e1e9fa }
 .supply { --accent: var(--red); --tint:#ffdfcd }
-.arena { position: relative; display: grid; grid-template-columns: 27% 46% 27%; border-bottom: 3px solid; overflow: hidden; isolation:isolate }
+#rounds {
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:.65cqw;
+  margin:1cqw 0 1.2cqw;
+}
+#rounds button {
+  position:relative;
+  display:grid;
+  grid-template-columns:auto auto;
+  align-items:center;
+  justify-content:center;
+  column-gap:.65cqw;
+  font:600 clamp(12px,1.12cqw,19px)/1.2 var(--mono);
+  color:#625e52;
+  border:1.5px solid #bcb49f;
+  border-radius:6px;
+  padding:.42em 0;
+  background:#e9e4d6;
+}
+#rounds b { grid-row:1/3; font:400 2.45cqw/1 var(--display) }
+#rounds small { font-size:.86em }
+#rounds button > span { filter:grayscale(.4) }
+#rounds button:hover, #rounds button[aria-current=step] {
+  background:#fffae9;
+  color:var(--ink);
+  border-color:currentColor;
+}
+#rounds button[aria-current=step] { background:var(--gold); box-shadow:2px 2px var(--ink) }
+#rounds button:is(:hover,[aria-current=step]) > span { filter:none }
+#rounds button:is(.supply,.demand)::after {
+  content:'✓';
+  position:absolute;
+  right:-.35em;
+  top:-.4em;
+  background:var(--accent);
+  color:white;
+  border-radius:50%;
+  font:bold 1em/1.35 Arial,sans-serif;
+  width:1.35em;
+}
+.team:not(:has(.active)) .portrait { filter:grayscale(1); opacity:.68 }
+.team:not(:has(.active)) h2 { filter:saturate(.4) }
+main:has(.voting) .team :is(.portrait,h2) { filter:none; opacity:1 }
+.speech.voting { --accent:var(--ink); background:var(--gold) }
+.speech.voting::before, .speech.voting::after { display:none }
+.voting .bubble, .voting #voice { visibility:hidden }
+#reminder:not([hidden]) {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:2.5cqw;
+  text-align:center;
+}
+#reminder h3 { font-size:clamp(28px,3.8cqw,64px); line-height:1.15 }
+#reminder p { font:600 clamp(12px,1.25cqw,20px) var(--mono); margin-top:.4em }
+#reminder strong {
+  display:grid;
+  place-items:center;
+  width:1.55em;
+  aspect-ratio:1;
+  background:var(--ink);
+  color:var(--gold);
+  border-radius:50%;
+  font:400 clamp(36px,4cqw,68px)/1 var(--display);
+}
+.arena { margin-top:1.45cqw; min-height:32cqw; position: relative; display: grid; grid-template-columns: 27% 46% 27%; border-bottom: 3px solid; overflow: hidden; isolation:isolate }
 .arena::before, .arena::after {
   content: '';
   position: absolute;
@@ -99,8 +167,6 @@ em { display: inline-block; transform: skew(-9deg) rotate(-2deg); color: var(--r
 }
 .supply .portrait { left:auto; right:0; background-position:right bottom }
 .center { text-align:center; position:relative; padding: 1.6cqw 0 1.9cqw; align-self:center }
-#round { font: 600 clamp(12px,1.14cqw,19px) var(--mono); text-transform:uppercase; letter-spacing:.09em; display: inline-flex; gap:.45em; align-items:center; padding:.3em .85em; border: 1.7px solid; border-radius: 30px }
-#round svg { width:1em; stroke-width:3 }
 #round:hover, .location button:not(#country):hover { background:var(--gold) }
 #map { display:block; width: 106%; margin: .95cqw -3% .4cqw }
 #map [data-id] { cursor:pointer }
@@ -108,13 +174,12 @@ em { display: inline-block; transform: skew(-9deg) rotate(-2deg); color: var(--r
 .wave { transform-origin:0 0; animation: pulse 2.2s ease-out infinite }
 @keyframes pulse { from { transform:scale(.6);opacity:1 } to { transform:scale(1.75);opacity:0 } }
 .location { display:flex; align-items:center; justify-content:center; gap:1.1cqw }
-.location button:not(#country) { border:2px solid; border-radius:50%; font: bold 2.5cqw/.9 Arial; width:3.2cqw; height:3.2cqw; padding-bottom:.15em }
 #country { min-width: 19cqw }
 #country strong { font: 400 2.2cqw/1.35 var(--display); text-transform:uppercase }
 #country small { display:block; font:600 1.3cqw var(--mono); letter-spacing: .1em }
 #country:hover strong { text-decoration:underline }
 .speech {
-  margin: 1.25cqw 0 0;
+  margin: 0;
   position: relative;
   z-index: 1;
   background: #fffcf1;
@@ -190,7 +255,7 @@ dialog #close { position:absolute; right:15px; top:18px; font:32px/1 Arial; widt
 .solid { margin-top:22px; background:var(--gold); color:var(--ink) }
 @media(prefers-reduced-motion:reduce) { .wave { animation:none } }
 @media(min-width: 901px) {
-  main { width:min(100%, max(1010px, 151svh),1660px); padding-inline: min(3.5vw,4svh); max-width:100% }
+  main { width:min(100%, max(970px, 144svh),1660px); padding-inline: min(3.5vw,4svh); max-width:100% }
   header { padding:.3cqw 0 1.1cqw }
   .center { padding:1cqw 0 1.2cqw }
   #map { width:99%; margin:.5cqw auto 0 }
@@ -205,7 +270,8 @@ dialog #close { position:absolute; right:15px; top:18px; font:32px/1 Arial; widt
   .team { padding-top:1.3cqw }
   .team p { margin-top:.7cqw }
   .center { padding:.7cqw 0 .9cqw }
-  .portrait { width:91% }
+  .arena { min-height:30.6cqw }
+  .portrait { width:88% }
   .speech { padding-block:.7cqw }
   #voice { top:.55cqw }
   .debate { margin:1cqw 0 }
@@ -214,8 +280,8 @@ dialog #close { position:absolute; right:15px; top:18px; font:32px/1 Arial; widt
 @media(max-width:900px) {
   .link { width:22cqw }
   .team p { font-size:1.5cqw }
+  .arena { min-height:36cqw }
   .portrait { bottom:8.4cqw; width:102% }
-  .location button:not(#country) { width:34px; height:34px; font-size:26px }
   #country strong { font-size:2.55cqw }
   #country small { font-size:1.8cqw }
   .score { font-size:1.5cqw }
@@ -234,12 +300,8 @@ dialog #close { position:absolute; right:15px; top:18px; font:32px/1 Arial; widt
   .supply h2, .team.supply p { margin-left:-25% }
   .portrait { width:130%; bottom:13.9cqw }
   .center { padding:0 0 1.5cqw; position:static }
-  #round { padding:.2em .5em; font-size:clamp(10px,2.7cqw,15px); letter-spacing:0; gap:.3em; min-height:26px }
-  #map { width:122%; margin:6cqw -11% 1.8cqw }
+  #map { width:122%; margin:2cqw -11% 1.8cqw }
   .location { gap:0; margin:0 -1cqw; min-height:12cqw }
-  .location button:not(#country) { position:absolute; top:2cqw; border:0; width:12cqw; height:max(26px,6cqw); font-size:6cqw }
-  #prev { right:63% }
-  #next { left:63% }
   #country { width:36cqw; line-height:1.1 }
   #country strong { font-size:3.55cqw }
   #country small { font-size:2.85cqw }
@@ -256,21 +318,19 @@ dialog #close { position:absolute; right:15px; top:18px; font:32px/1 Arial; widt
 
 .team h2, .team p { z-index:1 }
 .team p { white-space:nowrap }
-.arena { margin-top:1.45cqw }
 @media(max-width:900px) {
-  .speech { margin-top:2cqw; padding:1.5cqw 2cqw 2cqw }
+  .speech { padding:1.5cqw 2cqw 2cqw }
   .bubble p { font-size:2.45cqw; min-height:2.56em }
 }
 @media(max-width:700px) {
-  .speech { text-align:left; margin-top:3.2cqw; padding:3cqw 3.5cqw; border-radius:5cqw; border-width:2px; box-shadow:3px 3px var(--accent) }
+  .speech { text-align:left; padding:3cqw 3.5cqw; border-radius:5cqw; border-width:2px; box-shadow:3px 3px var(--accent) }
   .speech::after { margin-left:2px }
   .speech.supply::after { margin-left:-2px }
   .bubble h3 { justify-content:start; font-size:clamp(16px,4.7cqw,24px); gap:.45em; min-height:30px }
   .bubble p { font-size:clamp(17px,4.65cqw,22px); min-height:5.12em; text-wrap:pretty }
   .bubble small { font-size:10px }
   #voice { right:2.6cqw; top:3cqw; min-height:30px; font-size:11px }
-  .arena { margin-top:2.2cqw }
-  #round { min-height:max(26px,6cqw) }
+  .arena { margin-top:2.2cqw; min-height:49cqw }
   .arena::before, .arena::after { bottom:20% }
   .team.demand h2 { margin-left:0 }
   .debate { margin:3cqw 0 }
@@ -280,4 +340,20 @@ dialog #close { position:absolute; right:15px; top:18px; font:32px/1 Arial; widt
 @media(max-width:395px) {
   #voice { font-size:10px; padding:0 .4em }
   .bubble small { display:none }
+}
+
+@media(max-width:900px) {
+  #rounds { margin:1.5cqw 0 2cqw }
+  #rounds button { font-size:11px }
+  #rounds b { font-size:20px }
+}
+@media(max-width:700px) {
+  #rounds { gap:1.1cqw; margin:2.6cqw 0 3cqw }
+  #rounds button { grid-template-columns:auto auto; gap:.3em .2em; font-size:clamp(10px,2.95cqw,14px) }
+  #rounds b { grid-row:1; font-size:1.35em }
+  #rounds button > span { filter:none; font-size:1.2em }
+  #rounds small { grid-column:1/-1; font-size:1em }
+  #rounds span span, #rounds small span { display:none }
+  #reminder div { max-width:67% }
+  #reminder p { text-wrap:balance }
 }

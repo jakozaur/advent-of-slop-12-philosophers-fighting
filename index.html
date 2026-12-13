@@ -23,6 +23,7 @@
         <h1>Philosophers <em>Fighting</em></h1>
         <button id="facts" class="link"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Fact check</button>
       </header>
+      <nav id="rounds" aria-label="Choose a round"></nav>
       <section class="speech" aria-label="Live debate">
         <div class="bubble" aria-live="polite" aria-atomic="true">
           <h3><span></span><small></small></h3>
@@ -32,6 +33,10 @@
           <svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="sound" d="M16 9l6 6m0-6-6 6"/></svg>
           <span>Voice off</span>
         </button>
+        <div id="reminder" hidden>
+          <div role="status"><h3>Please vote!</h3><p></p></div>
+          <strong role="timer" aria-label="Seconds remaining"></strong>
+        </div>
       </section>
       <section class="arena" aria-label="Debate stage">
         <div class="team demand">
@@ -39,12 +44,9 @@
           <div class="portrait" role="img" aria-label="Franklin D. Roosevelt and John Maynard Keynes facing right"></div>
         </div>
         <div class="center">
-          <button id="round" aria-label="Choose a country and era"></button>
           <svg id="map" viewBox="0 0 800 383" role="img"></svg>
           <div class="location">
-            <button id="prev" aria-label="Previous round">‹</button>
             <button id="country" aria-label="Choose a country and era"></button>
-            <button id="next" aria-label="Next round">›</button>
           </div>
         </div>
         <div class="team supply">

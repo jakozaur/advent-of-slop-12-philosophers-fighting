@@ -25,9 +25,21 @@ const turnCount = () => round().exchanges.length * 2
 let duration = 0
 const voice = new Audio()
 let enabled = false
+const reminder = get('#reminder')
+const countdown = get('#reminder strong')
+const roundButtons = rounds.map((r, i) => {
+  const button = document.createElement('button')
+  const country = r.country === 'United Kingdom' ? 'UK' : r.country === 'United States' ? 'USA' : r.country
+  button.title = `Round ${i + 1} · ${r.country} ${r.years} · ${r.topic}`
+  button.innerHTML = `<b>${i + 1}</b><span>${r.flag} <span>${country}</span></span>
+    <small>${r.years.slice(0, 4)}<span>${r.years.slice(4)}</span></small>`
+  button.onclick = () => showRound(i)
+  get('#rounds').append(button)
+  return button
+})
 
 function syncAudio() {
-  if (!enabled || paused || dialog.open || document.hidden) {
+  if (!enabled || paused || dialog.open || document.hidden || !reminder.hidden) {
     voice.pause()
   } else if (voice.paused && !voice.ended) {
     voice.play().catch(error => {
@@ -60,6 +72,12 @@ function setVoice(value: boolean) {
 get('#voice').onclick = () => setVoice(!enabled)
 
 function renderVotes() {
+  roundButtons.forEach((button, i) => {
+    const vote = votes[i]
+    button.setAttribute('aria-current', i === current ? 'step' : 'false')
+    button.setAttribute('aria-label', button.title + (vote ? ` · Voted ${vote} side` : ''))
+    button.className = vote ?? ''
+  })
   for (const side of sides) {
     const button = get('.vote.' + side)
     const voted = votes[current] === side
@@ -70,6 +88,7 @@ function renderVotes() {
 }
 
 function renderTurn() {
+  reminder.hidden = true
   elapsed = 0
   lastTime = performance.now()
   const [speaker, text] = round().exchanges.flat()[turn]!
@@ -85,19 +104,36 @@ function renderTurn() {
   if (enabled) loadVoice()
   get('#clock').innerHTML = Array.from({length: turnCount()}, (_, i) =>
     `<i class="${i < turn ? 'done' : i === turn ? 'now' : ''}"></i>`).join('')
-  get('#skip').setAttribute('aria-label', turn + 1 < turnCount() ? 'Next speaker' : current + 1 < rounds.length ? 'Next round' : 'Show results')
+  get('#skip').setAttribute('aria-label', turn + 1 < turnCount() ? 'Next speaker' : !votes[current] ? 'Voting time' : nextLabel())
+}
+
+function nextLabel() {
+  return current + 1 < rounds.length ? 'Next round' : 'Show results'
+}
+
+function askForVote() {
+  elapsed = 0
+  lastTime = performance.now()
+  duration = 3000
+  const next = rounds[current + 1]
+  get('.speech').className = 'speech voting'
+  document.querySelector('.team .active')?.classList.remove('active')
+  get('#reminder p').textContent = next ? `Up next · ${next.flag} ${next.topic}` : 'Up next · Final score'
+  countdown.textContent = '3'
+  reminder.hidden = false
+  syncAudio()
+  get('#clock').innerHTML = '<i class="now"></i>'
+  get('#skip').setAttribute('aria-label', nextLabel())
 }
 
 function showRound(index: number) {
-  current = (index + rounds.length) % rounds.length
+  current = index
   turn = 0
   renderRound()
 }
 
 function renderRound() {
   const r = round()
-  get('#round').innerHTML = `Round ${current + 1} <span>/ ${rounds.length}</span> <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>`
-  get('#next').setAttribute('aria-label', current + 1 === rounds.length ? 'Show results' : 'Next round')
   get('#country').innerHTML = `<strong>${r.flag} ${r.country}</strong><small>${r.years}</small>`
   highlight(r)
   renderTurn()
@@ -132,6 +168,8 @@ function advance() {
   if (turn + 1 < turnCount()) {
     turn++
     renderTurn()
+  } else if (reminder.hidden && !votes[current]) {
+    askForVote()
   } else if (current + 1 < rounds.length) showRound(current + 1)
   else showResults()
 }
@@ -170,6 +208,7 @@ function setPaused(value: boolean) {
 }
 get('#pause').onclick = () => setPaused(!paused)
 function back() {
+  if (!reminder.hidden) return renderTurn()
   if (turn > 0) turn--
   else if (current > 0) {
     current--
@@ -181,9 +220,7 @@ function back() {
 }
 get('#back').onclick = back
 get('#skip').onclick = advance
-get('#prev').onclick = () => showRound(current - 1)
-get('#next').onclick = () => current + 1 === rounds.length ? showResults() : showRound(current + 1)
-get('#country').onclick = get('#round').onclick = () => chooseRound()
+get('#country').onclick = () => chooseRound()
 get('#map').onclick = event => {
   const id = (event.target as Element).getAttribute('data-id')
   if (!id) return
@@ -195,6 +232,8 @@ for (const side of sides) {
   get('.vote.' + side).onclick = () => {
     votes[current] = side
     renderVotes()
+    if (!reminder.hidden) advance()
+    else if (turn + 1 === turnCount()) get('#skip').setAttribute('aria-label', nextLabel())
   }
 }
 get('#close').onclick = () => dialog.close()
@@ -205,6 +244,7 @@ dialog.onclose = () => {
   if (finished) {
     finished = false
     setPaused(true)
+    if (!reminder.hidden) renderTurn()
     get('#skip').focus()
   }
   syncAudio()
@@ -222,12 +262,17 @@ document.onkeydown = event => {
 function tick(now: number) {
   if (!paused && !dialog.open && !document.hidden) {
     // Never cut a speaker off, even if a recording takes time to buffer.
-    if (enabled && !voice.ended) {
+    const narrating = reminder.hidden && enabled && !voice.ended
+    if (narrating) {
       elapsed = voice.currentTime * 1000
       if (Number.isFinite(voice.duration)) duration = Math.max(duration, voice.duration * 1000 + 1000)
     } else elapsed += Math.max(0, now - lastTime)
     get('#clock .now').style.setProperty('--time', Math.min(1, elapsed / duration).toString())
-    if (elapsed >= duration && (!enabled || voice.ended)) advance()
+    if (elapsed >= duration && !narrating) advance()
+    else if (!reminder.hidden) {
+      const seconds = String(Math.ceil((duration - elapsed) / 1000))
+      if (countdown.textContent !== seconds) countdown.textContent = seconds
+    }
   }
   lastTime = now
   requestAnimationFrame(tick)

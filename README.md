@@ -6,11 +6,11 @@ Keynes and Roosevelt argue with Laffer and Reagan over seven episodes in economi
 
 Vote for demand or supply during each round. Changing sides replaces your vote. The side with the most votes wins. Scores belong to the current playthrough in your browser and reset on replay or reload.
 
-Use the country name to pick an era. Pause or skip a speech with the playback controls. The left and right arrow keys step through speeches. Space pauses or resumes when no button is focused.
+Choose a numbered round at the top or use the country name to pick an era. The speaking team stays in color. A blue or red check marks your vote on the round selector. If you haven’t voted when the last speaker finishes, a three-second countdown offers a final chance before the next round or the results. Voting during the countdown advances immediately. Pause or skip a speech with the playback controls. The left and right arrow keys step through speeches. Space pauses or resumes when no button is focused.
 
 ## How it was made
 
-Codex in T3 Code, running GPT-6.3 Astra, built this static TypeScript and Vite page. At the documentation checkpoint the session reported 5,068,220 tokens, including 4,945,024 cached input tokens and 31,907 output tokens. This includes repeated context across calls and excludes image generation and final publishing checks.
+Codex in T3 Code, running GPT-6.3 Astra, built this static TypeScript and Vite page. At the documentation checkpoint the session reported 7,339,612 tokens, including 7,184,512 cached input tokens and 40,412 output tokens. This includes repeated context across calls and excludes image generation and final publishing checks.
 
 The built-in image generator produced the [still caricatures](src/debaters.webp). The two teams share a single transparent image. The map uses modern borders. All fonts, art, geographic data and dialogue ship with the page.
 
